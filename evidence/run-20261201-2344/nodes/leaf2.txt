@@ -1,0 +1,183 @@
+### show bgp summary
+% Can't open configuration file /etc/frr/vtysh.conf due to 'No such file or directory'.
+Configuration file[/etc/frr/frr.conf] processing failure: 11
+
+IPv4 Unicast Summary:
+BGP router identifier 10.0.0.2, local AS number 65002 VRF default vrf-id 0
+BGP table version 11
+RIB entries 15, using 2280 bytes of memory
+Peers 2, using 33 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+spine1(eth1)    4      65100        99       100       11    0    0 00:04:01            6        8 FRRouting/10.6.1_git
+spine2(eth2)    4      65100        99       101       11    0    0 00:04:01            6        8 FRRouting/10.6.1_git
+
+Total number of neighbors 2
+
+L2VPN EVPN Summary:
+BGP router identifier 10.0.0.2, local AS number 65002 VRF default vrf-id 0
+BGP table version 0
+RIB entries 7, using 1064 bytes of memory
+Peers 2, using 33 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+spine1(eth1)    4      65100        99       100        4    0    0 00:04:01            6        8 FRRouting/10.6.1_git
+spine2(eth2)    4      65100        99       101        4    0    0 00:04:01            6        8 FRRouting/10.6.1_git
+
+Total number of neighbors 2
+### show ip route
+% Can't open configuration file /etc/frr/vtysh.conf due to 'No such file or directory'.
+Configuration file[/etc/frr/frr.conf] processing failure: 11
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+B>* 10.0.0.1/32 [20/0] via fe80::a8c1:abff:fef1:8453, eth1, weight 1, 00:03:59
+  *                    via fe80::a8c1:abff:fef2:2db4, eth2, weight 1, 00:03:59
+L * 10.0.0.2/32 is directly connected, lo, weight 1, 00:04:02
+C>* 10.0.0.2/32 is directly connected, lo, weight 1, 00:04:02
+B>* 10.0.0.3/32 [20/0] via fe80::a8c1:abff:fef1:8453, eth1, weight 1, 00:03:59
+  *                    via fe80::a8c1:abff:fef2:2db4, eth2, weight 1, 00:03:59
+B>* 10.0.0.4/32 [20/0] via fe80::a8c1:abff:fef1:8453, eth1, weight 1, 00:03:59
+  *                    via fe80::a8c1:abff:fef2:2db4, eth2, weight 1, 00:03:59
+B>* 10.0.0.11/32 [20/0] via fe80::a8c1:abff:fef1:8453, eth1, weight 1, 00:04:00
+B>* 10.0.0.12/32 [20/0] via fe80::a8c1:abff:fef2:2db4, eth2, weight 1, 00:04:00
+B>* 10.1.0.1/32 [20/0] via fe80::a8c1:abff:fef1:8453, eth1, weight 1, 00:03:56
+  *                    via fe80::a8c1:abff:fef2:2db4, eth2, weight 1, 00:03:56
+B>* 10.2.0.1/32 [20/0] via fe80::a8c1:abff:fef1:8453, eth1, weight 1, 00:03:56
+  *                    via fe80::a8c1:abff:fef2:2db4, eth2, weight 1, 00:03:56
+C>* 172.20.20.0/24 is directly connected, eth0, weight 1, 00:04:03
+L>* 172.20.20.11/32 is directly connected, eth0, weight 1, 00:04:03
+### show running-config
+% Can't open configuration file /etc/frr/vtysh.conf due to 'No such file or directory'.
+Configuration file[/etc/frr/frr.conf] processing failure: 11
+Building configuration...
+
+Current configuration:
+!
+frr version 10.6.1_git
+frr defaults datacenter
+hostname leaf2
+domainname localdomain
+!
+router bgp 65002
+ bgp router-id 10.0.0.2
+ neighbor eth1 interface remote-as external
+ no neighbor eth1 capability link-local
+ neighbor eth2 interface remote-as external
+ no neighbor eth2 capability link-local
+ use-underlays-nexthop-weight
+ !
+ address-family ipv4 unicast
+  network 10.0.0.2/32
+ exit-address-family
+ !
+ address-family l2vpn evpn
+  neighbor eth1 activate
+  neighbor eth2 activate
+  advertise-all-vni
+  vni 10010
+   route-target import 65000:10010
+   route-target export 65000:10010
+  exit-vni
+ exit-address-family
+exit
+!
+end
+### show bgp l2vpn evpn summary
+% Can't open configuration file /etc/frr/vtysh.conf due to 'No such file or directory'.
+Configuration file[/etc/frr/frr.conf] processing failure: 11
+BGP router identifier 10.0.0.2, local AS number 65002 VRF default vrf-id 0
+BGP table version 0
+RIB entries 7, using 1064 bytes of memory
+Peers 2, using 33 KiB of memory
+
+Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc
+spine1(eth1)    4      65100        99       100        4    0    0 00:04:02            6        8 FRRouting/10.6.1_git
+spine2(eth2)    4      65100        99       101        4    0    0 00:04:02            6        8 FRRouting/10.6.1_git
+
+Total number of neighbors 2
+### show evpn vni
+% Can't open configuration file /etc/frr/vtysh.conf due to 'No such file or directory'.
+Configuration file[/etc/frr/frr.conf] processing failure: 11
+VNI        Type VxLAN IF              # MACs   # ARPs   # Remote VTEPs  Tenant VRF      VLAN       BRIDGE                               
+10010      L2   vxlan10010            4        0        3               default         1          br10                                 
+### show evpn mac vni 10010
+% Can't open configuration file /etc/frr/vtysh.conf due to 'No such file or directory'.
+Configuration file[/etc/frr/frr.conf] processing failure: 11
+Number of MACs (local and remote) known for this VNI: 4
+Flags: N=sync-neighs, I=local-inactive, P=peer-active, X=peer-proxy
+MAC               Type   Flags Intf/Remote ES/VTEP                     VLAN  Seq #'s
+aa:c1:ab:cf:a6:f8 remote       10.0.0.1                                      0/0
+aa:c1:ab:6e:87:dd remote       10.2.0.1                                      0/0
+aa:c1:ab:ff:74:c2 local        eth3                                          0/0
+aa:c1:ab:0a:63:c8 remote       10.1.0.1                                      0/0
+### show bgp l2vpn evpn route type macip
+% Can't open configuration file /etc/frr/vtysh.conf due to 'No such file or directory'.
+Configuration file[/etc/frr/frr.conf] processing failure: 11
+BGP table version is 4, local router ID is 10.0.0.2
+Status codes: s suppressed, d damped, h history, * valid, > best, i - internal
+Origin codes: i - IGP, e - EGP, ? - incomplete
+EVPN type-1 prefix: [1]:[EthTag]:[ESI]:[IPlen]:[VTEP-IP]:[Frag-id]
+EVPN type-2 prefix: [2]:[EthTag]:[MAClen]:[MAC]:[IPlen]:[IP]
+EVPN type-3 prefix: [3]:[EthTag]:[IPlen]:[OrigIP]
+EVPN type-4 prefix: [4]:[ESI]:[IPlen]:[OrigIP]
+EVPN type-5 prefix: [5]:[EthTag]:[IPlen]:[IP]
+
+   Network          Next Hop            Metric LocPrf Weight Path
+                    Extended Community
+Route Distinguisher: 10.0.0.1:2
+ *>  [2]:[0]:[48]:[aa:c1:ab:cf:a6:f8] RD 10.0.0.1:2
+                    10.0.0.1(spine2)
+                                                             0 65100 65001 i
+                    RT:65000:10010 ET:8
+ *=  [2]:[0]:[48]:[aa:c1:ab:cf:a6:f8] RD 10.0.0.1:2
+                    10.0.0.1(spine1)
+                                                             0 65100 65001 i
+                    RT:65000:10010 ET:8
+Route Distinguisher: 10.0.0.2:2
+ *>  [2]:[0]:[48]:[aa:c1:ab:ff:74:c2] RD 10.0.0.2:2
+                    10.0.0.2(leaf2)                    32768 i
+                    ET:8 RT:65000:10010
+Route Distinguisher: 10.1.0.1:2
+ *>  [2]:[0]:[48]:[aa:c1:ab:0a:63:c8] RD 10.1.0.1:2
+                    10.1.0.1(spine1)
+                                                             0 65100 65003 65021 i
+                    RT:65000:10010 ET:8
+ *=  [2]:[0]:[48]:[aa:c1:ab:0a:63:c8] RD 10.1.0.1:2
+                    10.1.0.1(spine2)
+                                                             0 65100 65003 65021 i
+                    RT:65000:10010 ET:8
+Route Distinguisher: 10.2.0.1:2
+ *>  [2]:[0]:[48]:[aa:c1:ab:6e:87:dd] RD 10.2.0.1:2
+                    10.2.0.1(spine1)
+                                                             0 65100 65003 65031 i
+                    RT:65000:10010 ET:8
+ *=  [2]:[0]:[48]:[aa:c1:ab:6e:87:dd] RD 10.2.0.1:2
+                    10.2.0.1(spine2)
+                                                             0 65100 65003 65031 i
+                    RT:65000:10010 ET:8
+
+Displayed 4 prefixes (7 paths) (of requested type)
+### bridge fdb (vxlan10010)
+a2:9f:b4:b1:80:5e dev vxlan10010 master br10 
+06:32:31:d2:80:5d dev vxlan10010 master br10 
+aa:c1:ab:6e:87:dd dev vxlan10010 vlan 1 extern_learn master br10 
+aa:c1:ab:6e:87:dd dev vxlan10010 extern_learn master br10 
+aa:c1:ab:0a:63:c8 dev vxlan10010 vlan 1 extern_learn master br10 
+aa:c1:ab:0a:63:c8 dev vxlan10010 extern_learn master br10 
+1a:92:47:71:ab:0e dev vxlan10010 master br10 
+aa:c1:ab:cf:a6:f8 dev vxlan10010 vlan 1 extern_learn master br10 
+aa:c1:ab:cf:a6:f8 dev vxlan10010 extern_learn master br10 
+fe:ae:23:d3:74:2d dev vxlan10010 vlan 1 master br10 permanent
+fe:ae:23:d3:74:2d dev vxlan10010 master br10 permanent
+aa:c1:ab:6e:87:dd dev vxlan10010 dst 10.2.0.1 self extern_learn 
+aa:c1:ab:0a:63:c8 dev vxlan10010 dst 10.1.0.1 self extern_learn 
+aa:c1:ab:cf:a6:f8 dev vxlan10010 dst 10.0.0.1 self extern_learn 
+00:00:00:00:00:00 dev vxlan10010 dst 10.0.0.1 self permanent
+00:00:00:00:00:00 dev vxlan10010 dst 10.1.0.1 self permanent
+00:00:00:00:00:00 dev vxlan10010 dst 10.2.0.1 self permanent

@@ -1,0 +1,155 @@
+name: dc-evpn
+topology:
+  nodes:
+    spine1:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/spine1/frr.conf:/etc/frr/frr.conf
+        - nodes/spine1/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    spine2:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/spine2/frr.conf:/etc/frr/frr.conf
+        - nodes/spine2/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    leaf1:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/leaf1/frr.conf:/etc/frr/frr.conf
+        - nodes/leaf1/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    leaf2:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/leaf2/frr.conf:/etc/frr/frr.conf
+        - nodes/leaf2/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    border1:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/border1/frr.conf:/etc/frr/frr.conf
+        - nodes/border1/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    dc-vpn:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/dc-vpn/frr.conf:/etc/frr/frr.conf
+        - nodes/dc-vpn/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    clinicA:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/clinicA/frr.conf:/etc/frr/frr.conf
+        - nodes/clinicA/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    clinicB:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/clinicB/frr.conf:/etc/frr/frr.conf
+        - nodes/clinicB/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    R-DC:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/R-DC/frr.conf:/etc/frr/frr.conf
+        - nodes/R-DC/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    R-A:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/R-A/frr.conf:/etc/frr/frr.conf
+        - nodes/R-A/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    R-B:
+      kind: linux
+      image: dc-evpn-clab/frr:10.6.1
+      binds:
+        - common/daemons:/etc/frr/daemons
+        - common/base.sh:/base.sh
+        - nodes/R-B/frr.conf:/etc/frr/frr.conf
+        - nodes/R-B/setup.sh:/setup.sh
+      exec:
+        - sh /setup.sh
+    dc-host1:
+      kind: linux
+      image: dc-evpn-clab/host:1
+      exec:
+        - ip addr add 192.168.10.11/24 dev eth1
+        - ip link set eth1 up
+    dc-host2:
+      kind: linux
+      image: dc-evpn-clab/host:1
+      exec:
+        - ip addr add 192.168.10.12/24 dev eth1
+        - ip link set eth1 up
+    client-a:
+      kind: linux
+      image: dc-evpn-clab/host:1
+      exec:
+        - ip addr add 192.168.10.21/24 dev eth1
+        - ip link set eth1 up
+    client-b:
+      kind: linux
+      image: dc-evpn-clab/host:1
+      exec:
+        - ip addr add 192.168.10.31/24 dev eth1
+        - ip link set eth1 up
+  links:
+    - endpoints: ["spine1:eth1", "leaf1:eth1"]
+    - endpoints: ["spine1:eth2", "leaf2:eth1"]
+    - endpoints: ["spine1:eth3", "border1:eth1"]
+    - endpoints: ["spine2:eth1", "leaf1:eth2"]
+    - endpoints: ["spine2:eth2", "leaf2:eth2"]
+    - endpoints: ["spine2:eth3", "border1:eth2"]
+    - endpoints: ["leaf1:eth3", "dc-host1:eth1"]
+    - endpoints: ["leaf2:eth3", "dc-host2:eth1"]
+    - endpoints: ["border1:eth3", "dc-vpn:eth2"]
+    - endpoints: ["dc-vpn:eth1", "R-DC:eth1"]
+    - endpoints: ["R-DC:eth2", "R-A:eth1"]
+    - endpoints: ["R-DC:eth3", "R-B:eth1"]
+    - endpoints: ["R-A:eth2", "R-B:eth2"]
+    - endpoints: ["R-A:eth3", "clinicA:eth1"]
+    - endpoints: ["R-B:eth3", "clinicB:eth1"]
+    - endpoints: ["clinicA:eth2", "client-a:eth1"]
+    - endpoints: ["clinicB:eth2", "client-b:eth1"]

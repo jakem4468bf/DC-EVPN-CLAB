@@ -1,0 +1,34 @@
+# Architecture
+
+Same design as the GNS3 version. This page lists what is specific to the container build.
+
+## Layers
+
+1. WAN: R-DC, R-A and R-B run eBGP and advertise only their edge /30 networks. They hold no overlay routes.
+2. VPN: dc-vpn sits between border1 and R-DC. Each clinic builds one WireGuard tunnel to it.
+3. Routing in the tunnels: dc-vpn peers eBGP with border1 and both clinics. A prefix list on each side
+   accepts only 10.0.0.0/8 from the tunnel. This stops recursive routing of the tunnel endpoints.
+4. Overlay: BGP EVPN and VXLAN VNI 10010. Clinics peer with border1 loopback 10.0.0.3 over multihop eBGP.
+
+## Traffic
+
+- Clinic to data center: VXLAN inside WireGuard to dc-vpn, then plain VXLAN through border1 and a spine.
+- Clinic to clinic: through dc-vpn, decrypted and encrypted again.
+- A capture on the R-DC to R-A link shows WireGuard only. A capture on the border1 to dc-vpn link shows VXLAN.
+
+## Container notes
+
+- Containers share the host kernel. The host needs VXLAN, bridge, WireGuard and IPv6.
+- common/base.sh enables IPv6, forwarding and loose reverse path filtering, and removes the management default route.
+- Interface mapping: eth0 is management. Data links start at eth1, so Cumulus swpN maps to ethN.
+- WireGuard keys generate inside each node at start. scripts/wg-up.sh exchanges public keys and builds the tunnels.
+- The bridge br10 is a plain Linux bridge. It carries the host port and vxlan10010.
+
+## MTU
+
+WireGuard adds 60 bytes and VXLAN adds 50. Tunnel MTU is 1440, so client packets above about 1390 bytes fragment.
+
+## Limits
+
+border1 and dc-vpn are single points of failure. Clinic to clinic traffic hairpins through dc-vpn.
+WireGuard allowed IPs are open. BGP has no authentication. One VNI and no inter-subnet routing.
