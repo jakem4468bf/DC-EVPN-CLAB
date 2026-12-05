@@ -41,7 +41,7 @@ Requirements: Linux or WSL2 with Docker Engine and containerlab. See docs/wsl-se
     bash scripts/destroy.sh
 
 verify.sh prints PASS or FAIL per check and exits non-zero on any failure. evidence.sh saves show
-output, ping results and packet captures under evidence/.
+output, ping results and packet captures under run-dumps/.
 
 ## Images
 
