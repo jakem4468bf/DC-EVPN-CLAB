@@ -73,4 +73,4 @@ Addressing and ASNs match the GNS3 repo. See docs/architecture.md.
 
 ## Related
 
-GNS3 version with Cumulus VX and Cisco 7200: GNS3 version with Cumulus VX and Cisco 7200: [link to the dc-evpn-lab repo](https://github.com/jakem4468bf/DC-EVPN).
+GNS3 version with Cumulus VX and Cisco 7200: [link to the dc-evpn-lab repo](https://github.com/jakem4468bf/DC-EVPN).
