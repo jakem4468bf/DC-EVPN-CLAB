@@ -22,13 +22,19 @@ bgp leaf1 "$V4" 2;  bgp leaf1 "$EV" 2
 bgp leaf2 "$V4" 2;  bgp leaf2 "$EV" 2
 bgp border1 "$V4" 3; bgp border1 "$EV" 4
 bgp dc-vpn "$V4" 3
-bgp clinicA "$V4" 1; bgp clinicA "$EV" 1
-bgp clinicB "$V4" 1; bgp clinicB "$EV" 1
+bgp clinicA "$V4" 2; bgp clinicA "$EV" 2
+bgp clinicB "$V4" 2; bgp clinicB "$EV" 2
 bgp R-DC "$V4" 2; bgp R-A "$V4" 2; bgp R-B "$V4" 2
 
 echo "== VPN =="
 n=$(x dc-vpn wg show | grep -c "latest handshake")
 [ "$n" = "2" ] && ok "dc-vpn: 2 WireGuard handshakes" || bad "dc-vpn: 2 WireGuard handshakes (found $n)"
+for p in "clinicA 10.2.0.1" "clinicB 10.1.0.1"; do
+  set -- $p
+  c=$(x $1 wg show | grep -c "latest handshake")
+  [ "$c" = "2" ] && ok "$1: 2 WireGuard handshakes" || bad "$1: 2 WireGuard handshakes (found $c)"
+  has "$1: route to peer clinic uses direct tunnel" "$(x $1 ip route get $2)" "dev wg-direct"
+done
 not "R-DC: WAN holds no overlay routes" "$(x R-DC ip route)" "^10\."
 
 echo "== EVPN =="

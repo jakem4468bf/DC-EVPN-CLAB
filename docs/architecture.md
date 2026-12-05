@@ -8,12 +8,14 @@ Same design as the GNS3 version. This page lists what is specific to the contain
 2. VPN: dc-vpn sits between border1 and R-DC. Each clinic builds one WireGuard tunnel to it.
 3. Routing in the tunnels: dc-vpn peers eBGP with border1 and both clinics. A prefix list on each side
    accepts only 10.0.0.0/8 from the tunnel. This stops recursive routing of the tunnel endpoints.
-4. Overlay: BGP EVPN and VXLAN VNI 10010. Clinics peer with border1 loopback 10.0.0.3 over multihop eBGP.
+4. Overlay: BGP EVPN and VXLAN VNI 10010. Clinics peer with border1 loopback 10.0.0.3 and with each other loopback to loopback over multihop eBGP.
+5. Direct clinic tunnel: eBGP over wg-direct carries only the peer clinic loopback. Prefix lists block transit routes in both directions.
 
 ## Traffic
 
 - Clinic to data center: VXLAN inside WireGuard to dc-vpn, then plain VXLAN through border1 and a spine.
-- Clinic to clinic: through dc-vpn, decrypted and encrypted again.
+- Clinic to clinic: direct WireGuard tunnel (wg-direct, 10.99.3.0/30, UDP 51830). dc-vpn is skipped.
+  If the direct tunnel fails, traffic falls back to the path through dc-vpn.
 - A capture on the R-DC to R-A link shows WireGuard only. A capture on the border1 to dc-vpn link shows VXLAN.
 
 ## Container notes
@@ -30,5 +32,4 @@ WireGuard adds 60 bytes and VXLAN adds 50. Tunnel MTU is 1440, so client packets
 
 ## Limits
 
-border1 and dc-vpn are single points of failure. Clinic to clinic traffic hairpins through dc-vpn.
-WireGuard allowed IPs are open. BGP has no authentication. One VNI and no inter-subnet routing.
+border1 and dc-vpn are single points of failure for the data center. Clinic to clinic traffic survives their loss. WireGuard allowed IPs are open. BGP has no authentication. One VNI and no inter-subnet routing.

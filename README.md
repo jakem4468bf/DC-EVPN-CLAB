@@ -28,6 +28,7 @@ graph TB
   clinicB --- clientb[client-b]
   clinicA -. WireGuard .- dcvpn
   clinicB -. WireGuard .- dcvpn
+  clinicA -. WireGuard direct .- clinicB
 ```
 
 ## Run it
@@ -40,7 +41,7 @@ Requirements: Linux or WSL2 with Docker Engine and containerlab. See docs/wsl-se
     bash scripts/destroy.sh
 
 verify.sh prints PASS or FAIL per check and exits non-zero on any failure. evidence.sh saves show
-output, ping results and packet captures under run-dumps/.
+output, ping results and packet captures under evidence/.
 
 ## Images
 
@@ -55,9 +56,9 @@ output, ping results and packet captures under run-dumps/.
 | --- | --- |
 | Fabric underlay | eBGP unnumbered. Spines share ASN 65100. One ASN per leaf |
 | WAN | R-DC, R-A, R-B run eBGP and carry only edge /30 networks |
-| VPN | WireGuard from each clinic to dc-vpn. Keys generate at deploy and never enter the repo |
+| VPN | WireGuard from each clinic to dc-vpn, plus a direct clinic to clinic tunnel. Keys generate at deploy and never enter the repo |
 | Overlay | BGP EVPN, VXLAN VNI 10010, VLAN-less bridge br10, route target 65000:10010 |
-| EVPN peering | Clinics peer with border1 loopback over multihop eBGP, inside the tunnels |
+| EVPN peering | Clinics peer with border1 and with each other over multihop eBGP between loopbacks |
 
 Addressing and ASNs match the GNS3 repo. See docs/architecture.md.
 
@@ -72,4 +73,4 @@ Addressing and ASNs match the GNS3 repo. See docs/architecture.md.
 
 ## Related
 
-GNS3 version with Cumulus VX and Cisco 7200: [link to the dc-evpn-lab repo](https://github.com/jakem4468bf/DC-EVPN).
+GNS3 version with Cumulus VX and Cisco 7200: link to the dc-evpn-lab repo.

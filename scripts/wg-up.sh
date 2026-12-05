@@ -29,4 +29,18 @@ ip link add wg-dc type wireguard
 wg set wg-dc private-key /etc/wireguard/private.key listen-port 51820 peer $PV allowed-ips 0.0.0.0/0 endpoint 172.16.0.1:51822 persistent-keepalive 25
 ip addr add 10.99.2.2/30 dev wg-dc
 ip link set wg-dc mtu 1440 up"
+
+docker exec $L-clinicA sh -c "
+ip link del wg-direct 2>/dev/null
+ip link add wg-direct type wireguard
+wg set wg-direct private-key /etc/wireguard/private.key listen-port 51830 peer $PB allowed-ips 0.0.0.0/0 endpoint 172.16.20.2:51830 persistent-keepalive 25
+ip addr add 10.99.3.1/30 dev wg-direct
+ip link set wg-direct mtu 1440 up"
+
+docker exec $L-clinicB sh -c "
+ip link del wg-direct 2>/dev/null
+ip link add wg-direct type wireguard
+wg set wg-direct private-key /etc/wireguard/private.key listen-port 51830 peer $PA allowed-ips 0.0.0.0/0 endpoint 172.16.10.2:51830 persistent-keepalive 25
+ip addr add 10.99.3.2/30 dev wg-direct
+ip link set wg-direct mtu 1440 up"
 echo "WireGuard tunnels up"
