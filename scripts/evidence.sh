@@ -11,6 +11,8 @@ docker exec -d $L-border1 sh -c "timeout 25 tcpdump -i eth3 -nn -w /tmp/inside-b
 sleep 2
 docker exec $L-client-a ping -c 8 192.168.10.11 > $D/ping-client-a-to-dc-host1.txt
 docker exec $L-client-a ping -c 8 192.168.10.31 > $D/ping-client-a-to-client-b.txt
+docker exec $L-client-a ping -c 8 192.168.20.10 > $D/ping-client-a-to-db.txt
+docker exec -e PGPASSWORD=lab $L-client-a psql -h 192.168.20.10 -U postgres -c "select * from appointments" > $D/db-query-from-client-a.txt 2>&1
 sleep 20
 docker cp $L-R-DC:/tmp/wan-rdc-ra.pcap $D/captures/
 docker cp $L-R-A:/tmp/wan-ra-rb.pcap $D/captures/
@@ -31,6 +33,8 @@ for n in leaf1 leaf2 clinicA clinicB; do
     echo "### show evpn vni";                          sv $n "show evpn vni"
     echo "### show evpn mac vni 10010";                sv $n "show evpn mac vni 10010"
     echo "### show bgp l2vpn evpn route type macip";   sv $n "show bgp l2vpn evpn route type macip"
+    echo "### show ip route vrf TENANT1";                sv $n "show ip route vrf TENANT1"
+    echo "### show bgp l2vpn evpn route type prefix";     sv $n "show bgp l2vpn evpn route type prefix"
     echo "### bridge fdb (vxlan10010)";                docker exec $L-$n sh -c "bridge fdb show | grep vxlan10010"
   } >> $D/nodes/$n.txt 2>&1
 done

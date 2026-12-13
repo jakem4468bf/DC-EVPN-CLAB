@@ -10,3 +10,6 @@
 | VNI missing on a leaf | `docker exec <leaf> ip -d link show vxlan10010` |
 | First ping fails | Normal. ARP and EVPN learning. Ping again |
 | Verify fails right after deploy | Wait 60 seconds and rerun |
+| L3VNI missing in show evpn vni | `docker exec <node> ip -d link show vxlan50001` and `ip link show TENANT1`. Redeploy if FRR started before the VRF existed |
+| Cross-subnet ping fails | `docker exec <node> ip route show vrf TENANT1`. Look for the /24 and /32 routes with proto bgp |
+| VRF creation fails | The kernel lacks VRF support. Run the VRF check in docs/wsl-setup.md |
