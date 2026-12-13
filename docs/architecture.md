@@ -18,6 +18,16 @@ Same design as the GNS3 version. This page lists what is specific to the contain
   If the direct tunnel fails, traffic falls back to the path through dc-vpn.
 - A capture on the R-DC to R-A link shows WireGuard only. A capture on the border1 to dc-vpn link shows VXLAN.
 
+## Tenant routing
+
+Subnets: 192.168.10.0/24 on VNI 10010 (stretched to the clinics) and 192.168.20.0/24 on VNI 10020 (data center, database).
+Both belong to VRF TENANT1, which uses L3VNI 50001 and route target 65000:50001.
+
+- Symmetric IRB: the ingress VTEP routes into the L3VNI. The egress VTEP routes out of it. Each VTEP needs the VRF and the L3VNI, not every L2VNI.
+- Anycast gateway: every VTEP holds the same gateway IP and MAC on its bridge (br10, br20), so hosts keep one gateway everywhere.
+- Host routes: EVPN type-2 routes install /32 routes in the VRF. Type-5 routes advertise the subnets so silent hosts stay reachable.
+- Clinics join the VRF and L3VNI but not VNI 10020. They route to the database through the L3VNI.
+
 ## Container notes
 
 - Containers share the host kernel. The host needs VXLAN, bridge, WireGuard and IPv6.
